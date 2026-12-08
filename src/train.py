@@ -135,6 +135,7 @@ def main():
     ap.add_argument("--loss", choices=["mse", "huber"], default="mse")
     ap.add_argument("--no-fb-diffs", action="store_true", help="ablation: drop fastball-relative features")
     ap.add_argument("--no-hand-norm", action="store_true", help="ablation: skip LHP mirroring")
+    ap.add_argument("--no-release-velocity", action="store_true", help="ablation: drop vx0/vz0 (release direction ~ location)")
     ap.add_argument("--no-embedding", action="store_true", help="ablation: drop pitch-type embedding")
     ap.add_argument("--seed", type=int, default=config.SEED)
     args = ap.parse_args()
@@ -145,6 +146,8 @@ def main():
 
     tr, va, te = load(normalize_hand=not args.no_hand_norm)
     feats = feature_list(use_fb_diffs=not args.no_fb_diffs)
+    if args.no_release_velocity:
+        feats = [f for f in feats if f not in ("vx0", "vz0")]
     y_tr = tr[config.TARGET].to_numpy()
     t0 = time.time()
     hist = []

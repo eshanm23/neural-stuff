@@ -32,13 +32,14 @@ EXPERIMENTS = {
     "abl_no_hand_norm": ["--model", "mlp", "--no-hand-norm"],
     "abl_no_embedding": ["--model", "mlp", "--no-embedding"],
     "abl_huber": ["--model", "mlp", "--loss", "huber"],
+    "abl_no_release_velo": ["--model", "mlp", "--no-release-velocity"],
 }
 
 GROUPS = {
     "model_comparison": ["baseline", "lgbm", "mlp"],
     "hyperparameters": ["mlp", "hp_small", "hp_large", "hp_lr_low"],
     "optimizers": ["mlp", "opt_adam", "opt_sgd"],
-    "ablations": ["mlp", "abl_no_fb_diffs", "abl_no_hand_norm", "abl_no_embedding", "abl_huber"],
+    "ablations": ["mlp", "abl_no_fb_diffs", "abl_no_hand_norm", "abl_no_embedding", "abl_huber", "abl_no_release_velo"],
 }
 
 
