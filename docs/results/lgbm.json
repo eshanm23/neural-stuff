@@ -1,0 +1,35 @@
+{
+  "tag": "lgbm",
+  "model": "lgbm",
+  "train_seconds": 26.4,
+  "val": {
+    "rmse": 0.21753277552653108,
+    "mae": 0.10798525275899817,
+    "r2": 0.014788662639916295,
+    "spearman": 0.3974277170853574
+  },
+  "test": {
+    "rmse": 0.22043821430627292,
+    "mae": 0.10957258941968741,
+    "r2": 0.014516807160525613,
+    "spearman": 0.39230538320086955
+  },
+  "config": {
+    "model": "lgbm",
+    "tag": "lgbm",
+    "optimizer": "adamw",
+    "lr": 0.002,
+    "weight_decay": 0.0001,
+    "batch_size": 4096,
+    "epochs": 30,
+    "patience": 5,
+    "hidden": 128,
+    "blocks": 3,
+    "dropout": 0.1,
+    "loss": "mse",
+    "no_fb_diffs": false,
+    "no_hand_norm": false,
+    "no_embedding": false,
+    "seed": 42
+  }
+}

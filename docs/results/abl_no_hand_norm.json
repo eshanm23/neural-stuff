@@ -1,0 +1,35 @@
+{
+  "tag": "abl_no_hand_norm",
+  "model": "mlp",
+  "train_seconds": 210.3,
+  "val": {
+    "rmse": 0.21681507208478457,
+    "mae": 0.10502226406240762,
+    "r2": 0.021278931700567383,
+    "spearman": 0.43080509273078876
+  },
+  "test": {
+    "rmse": 0.21978034167873436,
+    "mae": 0.10665344028935789,
+    "r2": 0.020390153553477286,
+    "spearman": 0.4216587615327982
+  },
+  "config": {
+    "model": "mlp",
+    "tag": "abl_no_hand_norm",
+    "optimizer": "adamw",
+    "lr": 0.002,
+    "weight_decay": 0.0001,
+    "batch_size": 4096,
+    "epochs": 30,
+    "patience": 5,
+    "hidden": 128,
+    "blocks": 3,
+    "dropout": 0.1,
+    "loss": "mse",
+    "no_fb_diffs": false,
+    "no_hand_norm": true,
+    "no_embedding": false,
+    "seed": 42
+  }
+}

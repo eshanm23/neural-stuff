@@ -1,0 +1,35 @@
+{
+  "tag": "baseline",
+  "model": "baseline",
+  "train_seconds": 0.1,
+  "val": {
+    "rmse": 0.2191602166480284,
+    "mae": 0.11594319221766759,
+    "r2": -7.922815226324431e-06,
+    "spearman": 0.004792143364213718
+  },
+  "test": {
+    "rmse": 0.22205527842109155,
+    "mae": 0.11759960015649883,
+    "r2": 5.39821121581241e-06,
+    "spearman": 0.005767759581947386
+  },
+  "config": {
+    "model": "baseline",
+    "tag": "baseline",
+    "optimizer": "adamw",
+    "lr": 0.002,
+    "weight_decay": 0.0001,
+    "batch_size": 4096,
+    "epochs": 30,
+    "patience": 5,
+    "hidden": 128,
+    "blocks": 3,
+    "dropout": 0.1,
+    "loss": "mse",
+    "no_fb_diffs": false,
+    "no_hand_norm": false,
+    "no_embedding": false,
+    "seed": 42
+  }
+}

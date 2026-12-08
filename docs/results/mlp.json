@@ -1,0 +1,35 @@
+{
+  "tag": "mlp",
+  "model": "mlp",
+  "train_seconds": 213.5,
+  "val": {
+    "rmse": 0.2167344921672107,
+    "mae": 0.10520719034312763,
+    "r2": 0.02200628526512627,
+    "spearman": 0.42764303212769705
+  },
+  "test": {
+    "rmse": 0.2197230648559127,
+    "mae": 0.10685787200932118,
+    "r2": 0.020900678088312752,
+    "spearman": 0.4172691393498095
+  },
+  "config": {
+    "model": "mlp",
+    "tag": "mlp",
+    "optimizer": "adamw",
+    "lr": 0.002,
+    "weight_decay": 0.0001,
+    "batch_size": 4096,
+    "epochs": 30,
+    "patience": 5,
+    "hidden": 128,
+    "blocks": 3,
+    "dropout": 0.1,
+    "loss": "mse",
+    "no_fb_diffs": false,
+    "no_hand_norm": false,
+    "no_embedding": false,
+    "seed": 42
+  }
+}

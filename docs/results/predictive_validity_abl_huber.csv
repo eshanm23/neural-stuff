@@ -1,0 +1,3 @@
+predictor,n_pitchers,pearson_r,spearman_r
+Model Stuff+ (season N),316,0.004166160894035001,-0.024069077377387085
+Actual RV/100 (season N),316,0.19218411240513505,0.22486998552965093

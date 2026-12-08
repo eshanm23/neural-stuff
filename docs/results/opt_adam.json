@@ -1,0 +1,35 @@
+{
+  "tag": "opt_adam",
+  "model": "mlp",
+  "train_seconds": 207.6,
+  "val": {
+    "rmse": 0.21673457574419996,
+    "mae": 0.10520710443227203,
+    "r2": 0.022005530998602807,
+    "spearman": 0.42765015312693605
+  },
+  "test": {
+    "rmse": 0.21972314422344388,
+    "mae": 0.10685771744409928,
+    "r2": 0.02089997075510608,
+    "spearman": 0.4172757192720496
+  },
+  "config": {
+    "model": "mlp",
+    "tag": "opt_adam",
+    "optimizer": "adam",
+    "lr": 0.002,
+    "weight_decay": 0.0,
+    "batch_size": 4096,
+    "epochs": 30,
+    "patience": 5,
+    "hidden": 128,
+    "blocks": 3,
+    "dropout": 0.1,
+    "loss": "mse",
+    "no_fb_diffs": false,
+    "no_hand_norm": false,
+    "no_embedding": false,
+    "seed": 42
+  }
+}

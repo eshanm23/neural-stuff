@@ -1,0 +1,35 @@
+{
+  "tag": "abl_no_embedding",
+  "model": "mlp",
+  "train_seconds": 214.4,
+  "val": {
+    "rmse": 0.21673103551918768,
+    "mae": 0.10607428031947105,
+    "r2": 0.02203748060508992,
+    "spearman": 0.4061651753168068
+  },
+  "test": {
+    "rmse": 0.21976629582637627,
+    "mae": 0.10769643575629413,
+    "r2": 0.02051536052597447,
+    "spearman": 0.3959094439482296
+  },
+  "config": {
+    "model": "mlp",
+    "tag": "abl_no_embedding",
+    "optimizer": "adamw",
+    "lr": 0.002,
+    "weight_decay": 0.0001,
+    "batch_size": 4096,
+    "epochs": 30,
+    "patience": 5,
+    "hidden": 128,
+    "blocks": 3,
+    "dropout": 0.1,
+    "loss": "mse",
+    "no_fb_diffs": false,
+    "no_hand_norm": false,
+    "no_embedding": true,
+    "seed": 42
+  }
+}

@@ -58,6 +58,8 @@ def main():
     rows = []
     for f in config.RESULTS_DIR.glob("*.json"):
         r = json.loads(f.read_text())
+        if "tag" not in r:  # skip non-model outputs (bootstrap / regression results)
+            continue
         rows.append({"tag": r["tag"], "val_rmse": r["val"]["rmse"], "val_r2": r["val"]["r2"],
                      "test_rmse": r["test"]["rmse"], "test_r2": r["test"]["r2"],
                      "test_spearman": r["test"]["spearman"], "train_s": r["train_seconds"]})

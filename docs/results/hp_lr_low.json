@@ -1,0 +1,35 @@
+{
+  "tag": "hp_lr_low",
+  "model": "mlp",
+  "train_seconds": 220.8,
+  "val": {
+    "rmse": 0.21726766368060663,
+    "mae": 0.10684977884631594,
+    "r2": 0.0171885955786919,
+    "spearman": 0.4139624472569971
+  },
+  "test": {
+    "rmse": 0.22016590277839543,
+    "mae": 0.1083351849426785,
+    "r2": 0.01695007564475315,
+    "spearman": 0.4097693808986078
+  },
+  "config": {
+    "model": "mlp",
+    "tag": "hp_lr_low",
+    "optimizer": "adamw",
+    "lr": 0.0005,
+    "weight_decay": 0.0001,
+    "batch_size": 4096,
+    "epochs": 30,
+    "patience": 5,
+    "hidden": 128,
+    "blocks": 3,
+    "dropout": 0.1,
+    "loss": "mse",
+    "no_fb_diffs": false,
+    "no_hand_norm": false,
+    "no_embedding": false,
+    "seed": 42
+  }
+}

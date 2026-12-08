@@ -1,0 +1,35 @@
+{
+  "tag": "abl_huber",
+  "model": "mlp",
+  "train_seconds": 55.4,
+  "val": {
+    "rmse": 0.2188552364431913,
+    "mae": 0.10709993739254328,
+    "r2": 0.0027733339391801115,
+    "spearman": 0.3957759866967734
+  },
+  "test": {
+    "rmse": 0.22170741334594649,
+    "mae": 0.10861631895964897,
+    "r2": 0.0031360666086688305,
+    "spearman": 0.3911147287530537
+  },
+  "config": {
+    "model": "mlp",
+    "tag": "abl_huber",
+    "optimizer": "adamw",
+    "lr": 0.002,
+    "weight_decay": 0.0001,
+    "batch_size": 4096,
+    "epochs": 30,
+    "patience": 5,
+    "hidden": 128,
+    "blocks": 3,
+    "dropout": 0.1,
+    "loss": "huber",
+    "no_fb_diffs": false,
+    "no_hand_norm": false,
+    "no_embedding": false,
+    "seed": 42
+  }
+}

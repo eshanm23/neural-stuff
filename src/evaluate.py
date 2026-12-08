@@ -54,7 +54,62 @@ def predictive_validity(val_preds: pd.DataFrame, test_preds: pd.DataFrame,
     out = pd.DataFrame([{"predictor": name, "n_pitchers": len(m),
                          "pearson_r": pearsonr(x, target).statistic,
                          "spearman_r": spearmanr(x, target).statistic} for name, x in rows])
+    out.attrs["bootstrap"] = bootstrap_diff(rows[0][1].to_numpy(), rows[1][1].to_numpy(),
+                                            target.to_numpy())
+    out.attrs["incremental"] = incremental_validity(rows[0][1].to_numpy(), rows[1][1].to_numpy(),
+                                                    target.to_numpy())
     return out
+
+
+def _ols(X, y):
+    """OLS with intercept; returns coefficients, standard errors, p-values, R^2, RSS."""
+    from scipy.stats import t as tdist
+    X = np.column_stack([np.ones(len(y)), X])
+    beta, *_ = np.linalg.lstsq(X, y, rcond=None)
+    resid = y - X @ beta
+    n, k = X.shape
+    rss = float(resid @ resid)
+    sigma2 = rss / (n - k)
+    se = np.sqrt(np.diag(sigma2 * np.linalg.inv(X.T @ X)))
+    tstat = beta / se
+    p = 2 * tdist.sf(np.abs(tstat), n - k)
+    r2 = 1 - rss / float(((y - y.mean()) ** 2).sum())
+    return beta, se, p, r2, rss
+
+
+def incremental_validity(stuff, results, y) -> dict:
+    """Does Stuff+ add information beyond season-N results? Regress season N+1 on both
+    (standardized), and F-test the R^2 gain over a results-only model. This is how projection
+    systems use stuff metrics: as a complement to outcomes, not a replacement."""
+    from scipy.stats import f as fdist
+    z = lambda v: (v - v.mean()) / v.std()
+    zs, zr, zy = z(stuff), z(results), z(y)
+    n = len(zy)
+    _, _, _, r2_r, rss_r = _ols(zr[:, None], zy)
+    _, _, _, r2_s, _ = _ols(zs[:, None], zy)
+    b, se, p, r2_b, rss_b = _ols(np.column_stack([zs, zr]), zy)
+    F = (rss_r - rss_b) / (rss_b / (n - 3))
+    return {"n": n, "r2_results_only": r2_r, "r2_stuff_only": r2_s, "r2_both": r2_b,
+            "delta_r2_from_adding_stuff": r2_b - r2_r,
+            "F_add_stuff": float(F), "p_add_stuff": float(fdist.sf(F, 1, n - 3)),
+            "beta_stuff": float(b[1]), "se_stuff": float(se[1]), "p_stuff": float(p[1]),
+            "beta_results": float(b[2]), "se_results": float(se[2]), "p_results": float(p[2]),
+            "corr_stuff_results": float(np.corrcoef(zs, zr)[0, 1])}
+
+
+def bootstrap_diff(a, b, y, n_boot: int = 5000, seed: int = 0) -> dict:
+    """Paired bootstrap over pitchers: CI for r(a, y) - r(b, y).
+    Both predictors are evaluated on the same resampled pitchers, so their correlation is respected."""
+    rng = np.random.default_rng(seed)
+    n = len(y)
+    diffs = np.empty(n_boot)
+    for i in range(n_boot):
+        idx = rng.integers(0, n, n)
+        diffs[i] = np.corrcoef(a[idx], y[idx])[0, 1] - np.corrcoef(b[idx], y[idx])[0, 1]
+    obs = np.corrcoef(a, y)[0, 1] - np.corrcoef(b, y)[0, 1]
+    return {"diff_pearson": float(obs), "ci95_low": float(np.percentile(diffs, 2.5)),
+            "ci95_high": float(np.percentile(diffs, 97.5)),
+            "p_model_not_better": float(np.mean(diffs <= 0))}
 
 
 def main():
@@ -68,6 +123,20 @@ def main():
     pv = predictive_validity(va, te, args.fangraphs)
     print(pv.to_string(index=False))
     pv.to_csv(r / f"predictive_validity_{args.tag}.csv", index=False)
+    bs = pv.attrs["bootstrap"]
+    print(f"\nModel Stuff+ minus actual RV/100 (Pearson): {bs['diff_pearson']:+.3f}  "
+          f"95% CI [{bs['ci95_low']:+.3f}, {bs['ci95_high']:+.3f}]  "
+          f"bootstrap P(model not better) = {bs['p_model_not_better']:.3f}")
+    (r / f"predictive_validity_bootstrap_{args.tag}.json").write_text(json.dumps(bs, indent=2))
+    iv = pv.attrs["incremental"]
+    print(f"\nIncremental validity (standardized OLS, season N+1 RV/100 ~ Stuff+ + results, n={iv['n']}):")
+    print(f"  R^2 results only {iv['r2_results_only']:.3f} | Stuff+ only {iv['r2_stuff_only']:.3f} | "
+          f"both {iv['r2_both']:.3f}  (delta R^2 from adding Stuff+ = {iv['delta_r2_from_adding_stuff']:+.3f}, "
+          f"F = {iv['F_add_stuff']:.2f}, p = {iv['p_add_stuff']:.4f})")
+    print(f"  beta Stuff+  = {iv['beta_stuff']:+.3f} (SE {iv['se_stuff']:.3f}, p = {iv['p_stuff']:.4f})")
+    print(f"  beta results = {iv['beta_results']:+.3f} (SE {iv['se_results']:.3f}, p = {iv['p_results']:.4f})")
+    print(f"  corr(Stuff+, results) = {iv['corr_stuff_results']:.3f}")
+    (r / f"incremental_validity_{args.tag}.json").write_text(json.dumps(iv, indent=2))
     lb = stuff_plus(te).sort_values("stuff_plus", ascending=False)
     lb.to_csv(r / f"stuff_plus_leaderboard_{args.tag}.csv", index=False)
     print("\nTop 10 by model Stuff+ (test season):")

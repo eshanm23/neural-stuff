@@ -31,27 +31,68 @@ def _weeks(start: str, end: str):
         d0 = stop + timedelta(days=1)
 
 
+def _fetch(statcast, a: str, b: str, tries: int = 4) -> pd.DataFrame | None:
+    """One date range with retries. Baseball Savant sometimes times out under load;
+    retries back off and switch to sequential (non-parallel) requests."""
+    import time
+    for t in range(tries):
+        try:
+            return statcast(start_dt=a, end_dt=b, verbose=False, parallel=(t == 0))
+        except Exception as e:  # StatcastException (timeout), connection errors
+            if t == tries - 1:
+                print(f"    {a}->{b} failed {tries}x, giving up on this range")
+                break
+            wait = 10 * (t + 1)
+            print(f"    {a}->{b} failed ({str(e)[:60]}); retry {t+1}/{tries-1} in {wait}s")
+            time.sleep(wait)
+    return None
+
+
 def pull_season(season: int, force: bool = False) -> pd.DataFrame:
-    """Download one regular season of Statcast pitches, cached to data/raw."""
+    """Download one regular season of Statcast pitches, cached to data/raw.
+    Each week is checkpointed to data/raw/chunks/<season>/, so a crash loses at most one week."""
     from pybaseball import cache, statcast
 
     cache.enable()
-    config.RAW_DIR.mkdir(parents=True, exist_ok=True)
     out = config.RAW_DIR / f"statcast_{season}.parquet"
     if out.exists() and not force:
         return pd.read_parquet(out)
+    chunk_dir = config.RAW_DIR / "chunks" / str(season)
+    chunk_dir.mkdir(parents=True, exist_ok=True)
 
     start, end = config.SEASON_DATES[season]
-    chunks = []
+    skipped = []
     for a, b in _weeks(start, end):
+        f = chunk_dir / f"{a}_{b}.parquet"
+        if f.exists():
+            continue
         print(f"  pulling {a} -> {b}")
-        df = statcast(start_dt=a, end_dt=b, verbose=False)
-        if df is not None and len(df):
-            chunks.append(df[[c for c in STATCAST_COLS if c in df.columns]])
-    df = pd.concat(chunks, ignore_index=True)
+        df = _fetch(statcast, a, b)
+        if df is None:  # whole week keeps failing: fall back to one day at a time
+            parts = []
+            for d, _ in _weeks_days(a, b):
+                part = _fetch(statcast, d, d)
+                if part is None:
+                    skipped.append(d)
+                elif len(part):
+                    parts.append(part)
+            df = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
+        cols = [c for c in STATCAST_COLS if c in df.columns]
+        df[cols].to_parquet(f, index=False)
+
+    df = pd.concat([pd.read_parquet(f) for f in sorted(chunk_dir.glob("*.parquet"))], ignore_index=True)
     df.to_parquet(out, index=False)
     print(f"saved {len(df):,} pitches -> {out}")
+    if skipped:
+        print(f"  WARNING: skipped {len(skipped)} day(s) after repeated timeouts: {skipped}")
     return df
+
+
+def _weeks_days(start: str, end: str):
+    d0, d1 = date.fromisoformat(start), date.fromisoformat(end)
+    while d0 <= d1:
+        yield d0.isoformat(), d0.isoformat()
+        d0 += timedelta(days=1)
 
 
 def clean(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:

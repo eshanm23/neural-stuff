@@ -1,0 +1,35 @@
+{
+  "tag": "opt_sgd",
+  "model": "mlp",
+  "train_seconds": 211.8,
+  "val": {
+    "rmse": 0.21831079940729006,
+    "mae": 0.11123445663612813,
+    "r2": 0.007728680956920031,
+    "spearman": 0.29201109277906473
+  },
+  "test": {
+    "rmse": 0.22122467272715024,
+    "mae": 0.11294255012000866,
+    "r2": 0.007472437673786914,
+    "spearman": 0.28571920161203723
+  },
+  "config": {
+    "model": "mlp",
+    "tag": "opt_sgd",
+    "optimizer": "sgd",
+    "lr": 0.01,
+    "weight_decay": 0.0001,
+    "batch_size": 4096,
+    "epochs": 30,
+    "patience": 5,
+    "hidden": 128,
+    "blocks": 3,
+    "dropout": 0.1,
+    "loss": "mse",
+    "no_fb_diffs": false,
+    "no_hand_norm": false,
+    "no_embedding": false,
+    "seed": 42
+  }
+}
