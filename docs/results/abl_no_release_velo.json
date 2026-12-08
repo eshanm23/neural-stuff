@@ -1,0 +1,36 @@
+{
+  "tag": "abl_no_release_velo",
+  "model": "mlp",
+  "train_seconds": 83.2,
+  "val": {
+    "rmse": 0.2191887669770766,
+    "mae": 0.11614986576023245,
+    "r2": -0.0002684848400829054,
+    "spearman": 0.03372275449221352
+  },
+  "test": {
+    "rmse": 0.22208575973584158,
+    "mae": 0.11776795238056896,
+    "r2": -0.00026915722814413456,
+    "spearman": 0.03144640822099995
+  },
+  "config": {
+    "model": "mlp",
+    "tag": "abl_no_release_velo",
+    "optimizer": "adamw",
+    "lr": 0.002,
+    "weight_decay": 0.0001,
+    "batch_size": 4096,
+    "epochs": 30,
+    "patience": 5,
+    "hidden": 128,
+    "blocks": 3,
+    "dropout": 0.1,
+    "loss": "mse",
+    "no_fb_diffs": false,
+    "no_hand_norm": false,
+    "no_release_velocity": true,
+    "no_embedding": false,
+    "seed": 42
+  }
+}
